@@ -34,7 +34,7 @@ int main(int argc,char **argv){
             for(unsigned i=0;i<length;++i)r.data[i]=uint8_t(i*37U+9U);
             f.radio.ready=true;f.bridge.poll(123);
             assert(f.frames.size()==1);const auto &b=f.frames[0];
-            assert(b.size()==22+length && b[0]==0xFE && b[1]==17+length && b[2]==0x44 && b[3]==0x81);
+            assert(b.size()==25+length && b[0]==0xFE && b[1]==20+length && b[2]==0x44 && b[3]==0x81);
             // TI layout: 2+2+2+1+1+1 bytes precede LinkQuality. Values chosen
             // to detect shifts, endian mistakes, and accidental field overlap.
             const uint8_t prefix[]={0x34,0x12,0x00,0x05,0xEF,0xBE,3,11,1};
@@ -44,6 +44,8 @@ int main(int argc,char **argv){
             for(unsigned i=0;i<sizeof(tail);++i)assert(b[15+i]==tail[i]);
             assert(b[20]==length);
             for(unsigned i=0;i<length;++i)assert(b[21+i]==uint8_t(i*37U+9U));
+            // Data length excludes the little-endian MAC source and radius.
+            assert(b[21+length]==0xFE && b[22+length]==0xFF && b[23+length]==0);
             unsigned checksum=0;for(size_t i=1;i<b.size();++i)checksum^=b[i];assert(checksum==0);
             if(out){fprintf(out,"{\"raw\":%d,\"expected\":%u,\"length\":%u,\"hex\":\"",raw,expected,length);for(auto v:b)fprintf(out,"%02x",unsigned(v));fprintf(out,"\"}\n");}
             ++cases;
