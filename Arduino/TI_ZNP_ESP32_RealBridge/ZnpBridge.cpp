@@ -183,13 +183,17 @@ void ZnpBridge::af(const znp::Frame &f){
 }
 void ZnpBridge::emitIncoming(const ApsRx &r){
     if(r.len>220)return;
-    uint8_t p[237]={};znp::put16(p,r.group);znp::put16(p+2,r.cluster_id);znp::put16(p+4,r.src_addr);
+    uint8_t p[240]={};znp::put16(p,r.group);znp::put16(p+2,r.cluster_id);znp::put16(p+4,r.src_addr);
     p[6]=r.src_ep;p[7]=r.dst_ep;p[8]=r.broadcast;p[9]=r.lqi;p[10]=r.security;
     znp::put32(p+11,r.timestamp);p[15]=++next_seq_;p[16]=r.len;memcpy(p+17,r.data,r.len);
+    // zigpy-znp requires both fields after Data. The SDK supplies neither value.
+    constexpr uint16_t unknownMacSource=0xFFFE;
+    constexpr uint8_t unavailableRadius=0;
+    znp::put16(p+17+r.len,unknownMacSource);p[19+r.len]=unavailableRadius;
 #if ZNP_LQI_DIAGNOSTICS
     znp::lqi_diag::encoded(r.lqi_diagnostic_id,p[9],p[15]);
 #endif
-    znp::write(tx_,tx_ctx_,0x44,0x81,p,uint8_t(17+r.len));
+    znp::write(tx_,tx_ctx_,0x44,0x81,p,uint8_t(20+r.len));
 }
 void ZnpBridge::poll(uint32_t ms){
     now_=ms;decoder_.poll(ms);radio_.service();

@@ -80,7 +80,7 @@ int main(){
         f.radio.pending_rx.src_ep=1;f.radio.pending_rx.dst_ep=1;f.radio.pending_rx.lqi=180;
         f.radio.pending_rx.len=3;f.radio.pending_rx.data[0]=0x19;
         f.radio.rx_ready=true;f.bridge.poll(1234);
-        auto &r=f.frames[0];assert(r[2]==0x44 && r[3]==0x81 && r[1]==20);
+        auto &r=f.frames[0];assert(r[2]==0x44 && r[3]==0x81 && r[1]==23);
         assert(r[4+2]==0 && r[4+3]==5 && r[4+4]==0x34 && r[4+5]==0x12);++tests;}
     {Fixture f;f.radio.confirm={0,1,0x8A};f.radio.confirm_ready=true;
         f.bridge.poll(100);f.expect(0,0x44,0x80,{0,1,0x8A});++tests;}
